@@ -1,82 +1,83 @@
+import { useState } from "react"
+import { Link } from "react-router-dom"
 import { projects } from "../data/projects"
+import { cn } from "../lib/utils"
+import { ProjectLinks } from "./ProjectLinks"
 import { Reveal } from "./Reveal"
+import { TelescopeImage } from "./TelescopeImage"
+
+const latest = [...projects].reverse().slice(0, 4)
 
 export const ProjectSection = () => {
-  const listProject = [...projects].reverse();
-  const maxProjectShown = 4;
-  const maxStackCount = 4;
+  const [selected, setSelected] = useState(latest[0])
+  const [isFull, setIsFull] = useState(false)
 
-  return <section id="featured-projects" className="relative py-24 z-10 bg-transparent items-center justify-center">
-    <div className="container mx-auto max-w-7xl">
-      <Reveal>
-        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-left">
-          Latest<span className="text-primary"> Projects</span>
-        </h2>
-      </Reveal>
+  return (
+    <section id="featured-projects">
+      <div className="container py-20 md:py-28">
+        <Reveal>
+          <h2 className="text-4xl font-medium leading-tight tracking-[-0.01em] md:text-5xl">Latest projects</h2>
+        </Reveal>
+        <Reveal>
+          <p className="mt-4 max-w-[36rem] text-soft">
+            Point the telescope at a screenshot to see what the project is made of.
+          </p>
+        </Reveal>
 
-      <Reveal>
-        <p className="text-left text-muted-foreground mb-12 leading-relaxed">
-          Here are some of my latest projects that i contribut.
-        </p>
-      </Reveal>
+        <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-[2.1fr_1fr] lg:gap-14">
+          <Reveal>
+            <TelescopeImage
+              key={selected.id}
+              project={selected}
+              resting
+              full={isFull}
+              sizes="(width >= 1024px) 820px, 100vw"
+              className="aspect-[16/10] cursor-crosshair"
+            />
+            <button
+              type="button"
+              aria-pressed={isFull}
+              onClick={() => setIsFull((full) => !full)}
+              className="link mt-2 h-11 text-base"
+            >
+              {isFull ? "Back to the telescope" : "Show the whole stack"}
+            </button>
+          </Reveal>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {listProject.map((projects, key) => {
-          if (key < maxProjectShown) {
-            return (
-              <Reveal key={key} delay={0.1 * key}>
-                <div className="group bg-card rounded-lg overflow-hidden shadow-xs card-hover gradient-border flex flex-col h-full">
-                  <div className="h-48 overflow-hidden">
-                    <img src={projects.image} alt={projects.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                  </div>
-                  <div className="p-6 text-left flex flex-col flex-1">
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {projects.stack.map((stack, index) => {
-                        if (index < maxStackCount) {
-                          return (<span key={index} className="px-2 py-1 text-xs border font-medium rounded-full bg-secondary text-secondary-foreground">
-                            {stack}
-                          </span>)
-                        } else {
-                          return (<span key={index} className="px-2 py-1 text-xs border font-medium rounded-full bg-secondary text-secondary-foreground">
-                            ...
-                          </span>)
-                        }
-                      })}
-                    </div>
-                    <h3 className="text-xl font-semibold mb-2">
-                      {projects.title != "" ? projects.title : "Coming Soon"}
-                    </h3>
-                    <p className="text-muted-foreground text-sm mb-4">
-                      {projects.desc}
-                    </p>
-                    <div className="mt-auto flex gap-6">
-                      {projects.url_github != "#" && (
-                        <a className="inline-block text-foreground/80 hover:text-primary transition-all duration-300"
-                          target="_blank" rel="noopener noreferrer" href={projects.url_github}>
-                          View Source
-                          <span className="block max-w-0 group-hover:max-w-full transition-all duration-300 h-0.5 bg-primary"></span>
-                        </a>
+          <div className="flex flex-col">
+            <ul>
+              {latest.map((project) => {
+                const isSelected = project.id === selected.id
+                return (
+                  <Reveal as="li" key={project.id} className="border-b first:border-t">
+                    <button
+                      type="button"
+                      aria-expanded={isSelected}
+                      onClick={() => setSelected(project)}
+                      className={cn(
+                        "w-full py-4 text-left text-xl font-medium leading-7 transition-colors duration-150",
+                        isSelected ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                       )}
-                      {projects.url_demo != "#" && projects.id != 4 && (
-                        <a className="inline-block text-foreground/80 hover:text-primary transition-all duration-300"
-                          target="_blank" rel="noopener noreferrer" href={projects.url_demo}>
-                          Live Demo
-                          <span className="block max-w-0 group-hover:max-w-full transition-all duration-300 h-0.5 bg-primary"></span>
-                        </a>
-                      )}
-                      {projects.id == 4 && (
-                        <span className="inline-block text-foreground/80">You're Here!</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            )
-          }
-          return null;
-        })}
+                    >
+                      {project.title}
+                    </button>
+                    {isSelected && (
+                      <div className="pb-3 text-base">
+                        <p className="text-soft">{project.desc}</p>
+                        <p className="mt-3 text-sm text-muted-foreground">{project.stack.join(", ")}</p>
+                        <ProjectLinks project={project} />
+                      </div>
+                    )}
+                  </Reveal>
+                )
+              })}
+            </ul>
+            <Reveal className="mt-8 self-start">
+              <Link to="/projects" className="btn-line">See all {projects.length} projects</Link>
+            </Reveal>
+          </div>
+        </div>
       </div>
-    </div>
-
-  </section>
+    </section>
+  )
 }

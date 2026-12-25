@@ -30,7 +30,7 @@ export const AboutSection = () => {
                          lus at sapien lobortis, at imperdiet ex convallis.
                     </p>
                     <div className="flex md:flex-cols flex-row gap-4 pt-4 justify-center text-center">
-                        <a href="#contact" className="cosmic-button "> 
+                        <a href="#contact" className="btn-solid"> 
                             Get in Touch
                         </a>
                     </div>
@@ -39,7 +39,7 @@ export const AboutSection = () => {
 
                 <Reveal delay={0.15}>
                     <div className="grid grid-cols-1 gap-6">
-                    <div className="gradient-border p-6 card-hover">
+                    <div className="rounded-md border bg-card p-6">
                         <div className="flex items-start gap-4">
                             {/* Ini buat logonya */}
                             <div className="p-3 rounded-full bg-primary/10">
@@ -54,7 +54,7 @@ export const AboutSection = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="gradient-border p-6 card-hover">
+                    <div className="rounded-md border bg-card p-6">
                         <div className="flex items-start gap-4">
                             <div className="p-3 rounded-full bg-primary/10">
                                 <Briefcase className="h-6 w-6 text-primary" />

@@ -5,10 +5,14 @@ import path from 'path'
 import fs from 'fs'
 
 const copyIndexTo404 = () => {
+  let outDir
   return {
     name: 'copy-index-to-404',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
     closeBundle() {
-      fs.copyFileSync(path.resolve(__dirname, 'dist/index.html'), path.resolve(__dirname, 'dist/404.html'))
+      fs.copyFileSync(path.join(outDir, 'index.html'), path.join(outDir, '404.html'))
     }
   }
 }
@@ -19,7 +23,7 @@ export default defineConfig({
   base: "/",
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     }
   },
   build: {

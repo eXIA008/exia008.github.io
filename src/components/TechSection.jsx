@@ -1,169 +1,153 @@
-import { useState } from "react";
-import { GRID_TECHS, SKILLS } from "../data/skillsTech"
-import StackIcon from "tech-stack-icons";
-import { Reveal } from "./Reveal";
+import { useEffect, useRef, useState } from "react"
+import { useInView } from "framer-motion"
+import * as M from "framer-motion/m"
+import constellations from "../data/constellations.json"
+import { SKILLS, TECHS } from "../data/skillsTech"
+import { cn } from "../lib/utils"
+import { Reveal } from "./Reveal"
+import { TechIcon } from "./TechIcon"
+
+const scaleOf = ({ w, h }) => `min(${74 / w}cqw, var(--shape-height) / ${h})`
+
+const scattered = ({ x, y }) => `translate(calc(${x}cqw - 50%), calc(${y}cqh - 50%))`
+
+const onStar = (shape, [x, y]) =>
+  `translate(calc(50cqw + ${x} * ${scaleOf(shape)} - 50%), calc(var(--shape-middle) + ${y} * ${scaleOf(shape)} - var(--icon-middle)))`
+
+const toPath = (lines) => lines.map((points) => `M${points.map((point) => point.join(" ")).join("L")}`).join("")
+
+const Constellation = ({ shape }) => (
+  <>
+    <svg
+      viewBox="-0.5 -0.5 1 1"
+      aria-hidden="true"
+      fill="none"
+      style={{ width: scaleOf(shape), height: scaleOf(shape), top: "var(--shape-middle)" }}
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-visible"
+    >
+      <M.path
+        d={toPath(shape.lines)}
+        stroke="var(--accent)"
+        strokeWidth="1.5"
+        vectorEffect="non-scaling-stroke"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4, delay: 0.35 }}
+      />
+      <M.g fill="var(--accent)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 0.2 }}>
+        {shape.lines.flat().map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="0.006" />
+        ))}
+      </M.g>
+    </svg>
+    <p className="absolute right-0 top-0 text-sm text-muted-foreground">{shape.name}</p>
+  </>
+)
 
 export const TechSection = () => {
-  const [activeTech, setActiveTech] = useState(null);
-  const [hoveredSkill, setHoveredSkill] = useState(null);
+  const field = useRef(null)
+  const [skill, setSkill] = useState()
+  const [tool, setTool] = useState(null)
+  const isInView = useInView(field, { once: true, amount: 0.4 })
+  const shape = skill && constellations[skill]
 
-  const isTechHighlighted = (techName) => {
-    if (activeTech) {
-      if (Array.isArray(activeTech)) {
-        if (activeTech.includes(techName)) return true;
-      } else {
-        if (activeTech === techName) return true;
-      }
-    }
+  useEffect(() => {
+    if (!isInView) return
+    const timer = setTimeout(() => setSkill((current) => (current === undefined ? "Backend" : current)), 700)
+    return () => clearTimeout(timer)
+  }, [isInView])
 
-    return false;
-  };
+  const pickSkill = (next) => {
+    setTool(null)
+    setSkill(next)
+  }
 
-  const isSkillHighlighted = (skill, index) => {
-    if (hoveredSkill === index) return true;
-
-    if (activeTech && skill.related) {
-      if (Array.isArray(activeTech)) {
-        return false;
-      } else {
-        if (Array.isArray(skill.related)) {
-          return skill.related.includes(activeTech);
-        } else {
-          return skill.related === activeTech;
-        }
-      }
-    }
-
-    return false;
-  };
-
-  const getSkillColor = (skill) => {
-    if (!skill.related) return "";
-    const firstTechName = Array.isArray(skill.related) ? skill.related[0] : skill.related;
-    const tech = GRID_TECHS.find(t => t.name === firstTechName);
-    return tech ? tech.color : "";
-  };
-
-  const hasActive = activeTech !== null;
+  const onPick = (action, value) => ({
+    onPointerEnter: (e) => e.pointerType === "mouse" && action(value),
+    onFocus: () => action(value),
+    onClick: () => action(value),
+  })
 
   return (
-    <section id="toolkit" className="relative py-24 z-10 bg-transparent items-center justify-center overflow-hidden">
-      <div className="container mx-auto max-w-7xl">
+    <section id="toolkit">
+      <div className="container py-20 md:py-28">
         <Reveal>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-left">
-            Current <span className="text-primary">Tools & Skills</span>
-          </h2>
+          <h2 className="text-4xl font-medium leading-tight tracking-[-0.01em] md:text-5xl">Current tools and skills</h2>
         </Reveal>
-
         <Reveal>
-          <p className="text-left text-muted-foreground mb-7 leading-relaxed">
-            This is the current tools and language that i use to build my projects.
+          <p className="mt-4 max-w-[36rem] text-soft">
+            Pick a skill and its tools form a constellation. Pick a tool to see where I use it.
           </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-          <div className="md:col-span-6 flex flex-col justify-center items-center overflow-hidden p-5 min-h-95 md:min-h-auto relative rounded-2xl">
-            <div
-              className="absolute inset-0 -z-10 opacity-0 select-none pointer-events-none"
-              style={{
-                backgroundImage: `
-                  linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
-                  linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)
-                `,
-                backgroundSize: '80px 80px',
-                backgroundPosition: 'center center'
-              }}
-            />
-
-            <Reveal delay={0.1}>
-              <div className="grid grid-cols-4 gap-5 md:gap-6 justify-center place-items-center">
-              {GRID_TECHS.map((tech) => {
-                const isHighlighted = isTechHighlighted(tech.name);
-
-                return (
-                  <div
-                    key={tech.name}
-                    onMouseEnter={() => setActiveTech(tech.name)}
-                    onMouseLeave={() => setActiveTech(null)}
-                    className="group w-15 h-15 md:w-20 md:h-20 flex items-center justify-center select-none cursor-pointer"
-                  >
-                    <div
-                      className={`relative w-full h-full aspect-square rounded-full border transition-all duration-300 pointer-events-none ${isHighlighted
-                        ? "border-transparent bg-[#0d1527] scale-105 shadow-lg"
-                        : hasActive
-                          ? "border-white/5 bg-[#03050c] opacity-35 scale-100"
-                          : "border-white/10 bg-[#050915] group-hover:border-white/20 group-hover:bg-[#0b1126] group-hover:scale-105"
-                        }`}
-                      style={{
-                        boxShadow: isHighlighted ? `0 0 25px -4px ${tech.color}` : 'none',
-                        borderColor: isHighlighted ? tech.color : ''
-                      }}
-                    >
-                      <div
-                        className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 md:w-12 md:h-12 aspect-square transition-all duration-300 pointer-events-none ${isHighlighted ? "scale-110" : ""
-                          } ${tech.name === "laravel" ? "ml-0.5 mb-0.5" : ""
-                          }`}
-                        style={{
-                          filter: isHighlighted
-                            ? `drop-shadow(0 0 8px ${tech.color}60) drop-shadow(0 4px 6px rgba(0,0,0,0.3))`
-                            : ""
-                        }}
-                      >
-                        <StackIcon
-                          name={tech.name}
-                          className="w-full h-full object-contain pointer-events-none block m-auto"
-                          style={{
-                            filter: tech.name === "flask" ? "invert(1) brightness(2)" : ""
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            </Reveal>
-          </div>
-
-          <Reveal delay={0.2} className="md:col-span-6 lg:col-span-6">
-            <div className="flex flex-wrap gap-6 justify-between text-justify py-8 max-w-110">
-            {SKILLS.map((skill, index) => {
-              const isMatchingActive = isSkillHighlighted(skill, index);
-              const skillColor = isMatchingActive ? getSkillColor(skill) : "";
-              const hasActive = activeTech !== null;
-
+        <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-[19rem_1fr] lg:gap-28">
+          <ul className="flex flex-wrap gap-x-5 lg:flex-col lg:justify-between">
+            {[null, ...SKILLS].map((entry) => {
+              const label = entry?.label ?? null
+              const lit = tool ? entry?.related.includes(tool) : label === (skill ?? null)
               return (
-                <span
-                  key={index}
-                  onMouseEnter={() => {
-                    setHoveredSkill(index);
-                    if (skill.related) {
-                      setActiveTech(skill.related);
-                    }
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredSkill(null);
-                    setActiveTech(null);
-                  }}
-                  className={`text-lg font-semibold transition-all duration-300 whitespace-nowrap select-none cursor-pointer tracking-tight  ${isMatchingActive
-                    ? "text-foreground text-glow"
-                    : hasActive
-                      ? "text-neutral-700 opacity-25"
-                      : "text-foreground/80"
-                    }`}
-                  style={{
-                    color: isMatchingActive ? skillColor : "",
-                    textShadow: isMatchingActive ? `0 0 12px ${skillColor}50` : "none"
-                  }}
-                >
-                  {skill.label}
-                </span>
-              );
+                <Reveal as="li" key={label} className="translate-none!">
+                  <button
+                    type="button"
+                    data-skill={label ?? "all"}
+                    aria-pressed={label === (skill ?? null)}
+                    {...onPick(pickSkill, label)}
+                    className={cn(
+                      "h-11 text-left text-lg underline decoration-2 underline-offset-6 transition-colors duration-150 lg:w-full lg:text-xl",
+                      lit ? "text-foreground decoration-primary" : "text-muted-foreground decoration-transparent",
+                    )}
+                  >
+                    {label ?? "All tools"}
+                  </button>
+                </Reveal>
+              )
             })}
+          </ul>
+
+          <div ref={field} className="@container-[size] relative h-[50rem] [--icon-middle:26px] [--shape-height:60cqh] [--shape-middle:35cqh] lg:h-[46rem] lg:[--icon-middle:30px] lg:[--shape-height:80cqh] lg:[--shape-middle:50cqh]">
+            {shape && <Constellation key={skill} shape={shape} />}
+            <ul>
+              {TECHS.map(({ name, label, x, y }) => {
+                const star = shape?.tools[name]
+                const isHidden = shape && !star
+                return (
+                  <li
+                    key={name}
+                    style={{ transform: star ? onStar(shape, star) : scattered({ x, y }) }}
+                    className={cn(
+                      "absolute left-0 top-0 w-max transition-[transform,opacity,visibility] duration-700 ease-out",
+                      isHidden && "invisible opacity-0",
+                    )}
+                  >
+                    <Reveal className={cn("translate-none!", shape && "opacity-100!")}>
+                      <button
+                        type="button"
+                        data-tech={name}
+                        aria-pressed={tool === name}
+                        {...onPick(setTool, name)}
+                        onPointerLeave={(e) => e.pointerType === "mouse" && setTool(null)}
+                        onBlur={() => setTool(null)}
+                        className={cn(
+                          "flex min-w-11 flex-col items-center text-xs leading-4 transition-colors duration-150 sm:text-sm sm:leading-5",
+                          tool === name ? "text-primary" : "text-foreground",
+                        )}
+                      >
+                        <span className="rounded-full bg-background p-1.5">
+                          <TechIcon
+                            name={name}
+                            className={cn("size-10 object-contain lg:size-12", name === "flask" && "[:root:not(.light)_&]:invert")}
+                          />
+                        </span>
+                        <span className="rounded bg-background px-1">{label}</span>
+                      </button>
+                    </Reveal>
+                  </li>
+                )
+              })}
+            </ul>
           </div>
-          </Reveal>
         </div>
       </div>
     </section>
-  );
-};
+  )
+}

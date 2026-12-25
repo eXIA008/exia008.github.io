@@ -113,7 +113,7 @@ export const ContactSection = () => {
                   placeholder="Hello, I'd like to talk about..."
                   />                  
                 </div>
-                <button type="submit" disabled={isSubmitting} className={cn("cosmic-button w-full flex items-center justify-center gap-2"
+                <button type="submit" disabled={isSubmitting} className={cn("btn-solid w-full flex items-center justify-center gap-2"
                 )}>
                   {isSubmitting ? "Sending..." : "Send Message"}
                   <Send size={16}/> 

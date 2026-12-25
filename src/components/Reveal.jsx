@@ -1,14 +1,27 @@
-import { motion } from "framer-motion"
+import { useEffect, useRef } from "react"
+import { cn } from "../lib/utils"
 
-export const Reveal = ({ children, delay = 0, className = "", ...rest }) => (
-  <motion.div
-    className={className}
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.2 }}
-    transition={{ duration: 0.7, ease: "easeOut", delay }}
-    {...rest}
-  >
-    {children}
-  </motion.div>
-)
+const observer = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue
+    target.dataset.shown = ""
+    observer.unobserve(target)
+  }
+})
+
+export const Reveal = ({ as = "div", children, className }) => {
+  const Tag = as
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const el = ref.current
+    observer.observe(el)
+    return () => observer.unobserve(el)
+  }, [])
+
+  return (
+    <Tag ref={ref} className={cn("reveal", className)}>
+      {children}
+    </Tag>
+  )
+}

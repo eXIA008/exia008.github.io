@@ -1,36 +1,45 @@
-import { ArrowUp } from "lucide-react"
-import { SiGithub, SiGmail, SiInstagram, SiLinkedin } from "react-icons/si"
+import { EMAIL, LINKS } from "../data/contact"
+import { ConstellationWord } from "./ConstellationWord"
+import { Reveal } from "./Reveal"
 
-export const Footer = () => {
-  const scrollToTop =() => {
-    document.documentElement.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  }
+const PROFILES = [LINKS.github, LINKS.linkedin, LINKS.instagram, LINKS.resume]
 
-  return (
-  <footer className="py-6 px-6 bg-card relative border-t border-border mt-12 flex flex-wrap justify-between items-center">
-      <p className="text-sm text-muted-foreground">
-        &copy; {new Date().getFullYear()} Daisaq Hadya Albar
-      </p>
-      <div className="space-x-8 flex flex-cols items-center justify-center"> 
-        <a href="https://github.com/eXIA008" className="ounded-full">
-          <SiGithub className="w-6 h-6 text-muted-foreground hover:scale-[1.15] transition-transform duration-300" />
+export const Footer = () => (
+  <footer id="contact">
+    <div className="container pb-8 pt-20 md:pt-28">
+      <Reveal>
+        <h2 className="text-lg text-soft">Write to me</h2>
+      </Reveal>
+      <Reveal>
+        <a
+          href={LINKS.email.href}
+          className="mt-2 inline-flex min-h-11 items-center text-[clamp(1.75rem,7.2vw,5.5rem)] font-medium leading-tight tracking-[-0.01em] transition-colors duration-150 hover:text-primary"
+        >
+          {EMAIL}
         </a>
-        <a href="www.linkedin.com/in/daisaqha" className="rounded-full">
-          <SiLinkedin className="w-6 h-6 text-muted-foreground hover:scale-[1.15] transition-transform duration-300" />
+      </Reveal>
+
+      <Reveal className="mt-16 flex flex-col gap-6 text-base md:mt-24 md:flex-row md:items-center md:justify-between">
+        <ul className="-my-2 flex flex-wrap gap-x-8">
+          {PROFILES.map(({ label, href }) => (
+            <li key={label}>
+              <a href={href} target="_blank" rel="noreferrer" className="flex h-11 items-center text-soft transition-colors duration-150 hover:text-primary">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-muted-foreground">
+          &copy; {new Date().getFullYear()} Daisaq Hadya Albar
+        </p>
+        <a
+          href="#top"
+          className="flex h-11 items-center self-start text-soft transition-colors duration-150 hover:text-primary md:self-auto"
+        >
+          Back to top
         </a>
-        <a href="https://github.com/eXIA008" className="rounded-full">
-          <SiGmail className="w-6 h-6 text-muted-foreground hover:scale-[1.15] transition-transform duration-300" />
-        </a>
-        <a href="https://instagram.com/daisaq_ha" className="rounded-full">
-          <SiInstagram className="w-6 h-6 text-muted-foreground hover:scale-[1.15] transition-transform duration-300" />
-        </a>
-        <a onClick={scrollToTop} className="p-3 ml-15 md:ml-6 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors duration-300">
-          <ArrowUp size={20}/>
-        </a>
-      </div>
-      
-  </footer> )
-}
+      </Reveal>
+    </div>
+    <ConstellationWord word="daisaqha" />
+  </footer>
+)
